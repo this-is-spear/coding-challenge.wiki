@@ -16,7 +16,7 @@
 - M1 Mac
 
 
-> [저장소](https://github.com/this-is-spear/compare-mvc-and-webflux/tree/main/webflux-k6-test) 에서 테스트 자료를 확인할 수 있습니다.
+> [[저장소](https://github.com/this-is-spear/compare-mvc-and-webflux/tree/main/webflux-k6-test)](https://github.com/this-is-spear/compare-mvc-and-webflux/tree/main/webflux-k6-test) 에서 테스트 자료를 확인할 수 있습니다.
 
 
 ## Mvc + Short Polling 성능 테스트 과정
@@ -91,13 +91,12 @@ VUser 120까지 올려가며 테스트를 진행했다.
 
 ![image](https://user-images.githubusercontent.com/92219795/228322718-bc49a572-cf2e-49d3-9566-a58c71428596.png)
 
-네트워크 입력 양을 확인했을 때, 제일 많았던 양은 5 분간 1.1 MB가 전송됐을 때이다.
+### 스트레스 테스트에서 네트워크 IO 분석
 
-![image](https://user-images.githubusercontent.com/92219795/228322766-211bd750-29be-4e21-a09b-798750274864.png)
 
-네트워크 출력도 비슷하게 발생하는 모습을 볼 수 있다.
+네트워크 입력 양을 확인했을 때, 제일 많았던 양은 5 분간 1.1 MB가 전송됐을 때이며, 네트워크 출력도 일정하게 오르는 것을 볼 수 있다.
 
-![image](https://user-images.githubusercontent.com/92219795/228322785-51a3acf7-be5a-43d5-a7fe-d83adb7437b5.png)
+![image](https://res.craft.do/user/full/44dc1d9a-440e-c424-a7cb-377bab3b774b/doc/951EB0A6-5F2B-4139-AC0C-84AC25E9F556/B37292CF-83A7-406F-B239-11AC7C79A93E_2/WVQrTOqtfFAfzwBe42PmehT6WxSR9jxDtMY9t6VUZpcz/Image.tiff)
 
 ## Webflux 성능 테스트 과정
 
@@ -256,16 +255,15 @@ java.lang.InterruptedException: sleep interrupted
 
 ![image](https://user-images.githubusercontent.com/92219795/228322392-40d05d91-e6c3-41f6-93e4-ecdc949c2cff.png)
 
-네트워크 입력량은 가장 많았을 때, 5분간 1.01 MB 데이터가 전송됐다.
+### 스트레스 테스트에서 네트워크 IO 분석
 
-![image](https://user-images.githubusercontent.com/92219795/228322368-f73462cc-ff63-4966-a995-a229c6a2e38c.png)
 
-출력은 반대로 1.78 MB가 전송됐는데, 에로 메시지를 출력하는 것과 관계가 있어보인다.
+네트워크 입력량은 가장 많았을 때, 5분간 1.01 MB 데이터가 전송됐고, 출력은 1.78 MB가 전송되면서 현재 상황에서 MVC 보다 부하 발생이 더 빠르게 진행되는 것을 파악할 수 있었다.
 
-![image](https://user-images.githubusercontent.com/92219795/228322445-d8e61a9a-2aac-4687-981b-e07bf15b8e0b.png)
+![image](https://res.craft.do/user/full/44dc1d9a-440e-c424-a7cb-377bab3b774b/doc/951EB0A6-5F2B-4139-AC0C-84AC25E9F556/B119C8CA-1698-429F-B0F5-BCF6A442CBB1_2/VvVbt51nKxoW4hzpo1GyF0xBVtxsEf6WHsZkNRzNxF0z/Image.tiff)
 
 ## 정리
 
 - Webflux와 Mvc 패턴 방식의 구현의 CPU 사용률 차이가 발생하지 않있지만 스레드 개수의 차이는 발생했다. Webflux가 조금 더 적었다.
 - Webflux의 평균 응답시간은 2초이고 Mvc의 평균 응답 시간은 6초이며 사용자의 요청이 많아질수록 Weblfux는 제한 시간 안에 처리하지 못했고, MVC는 재시도 횟수를 늘어났다.
-- 로드 테스트 과정에서 Short Polling은 초당 최대 40번까지 요청을 처리해야 하고, Webflux는 초당 25까지 처리해야 하는 걸로 미루어볼 때, 네트워크 비용의 차이가 발생한다.
+- 로드 테스트 과정에서 Short Polling은 초당 최대 40번까지 요청을 처리해야 하고, Webflux는 초당 25까지 처리해야 하는 걸로 미루어볼 때, Webflux 부하 발생이 더 빠르게 다가온다는 것을 예상할 수 있었다.

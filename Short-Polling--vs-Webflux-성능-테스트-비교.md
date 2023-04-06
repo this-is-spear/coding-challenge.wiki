@@ -96,7 +96,8 @@ VUser 120까지 올려가며 테스트를 진행했다.
 
 네트워크 입력 양을 확인했을 때, 제일 많았던 양은 5 분간 1.1 MB가 전송됐을 때이며, 네트워크 출력도 일정하게 오르는 것을 볼 수 있다.
 
-![image](https://res.craft.do/user/full/44dc1d9a-440e-c424-a7cb-377bab3b774b/doc/951EB0A6-5F2B-4139-AC0C-84AC25E9F556/B37292CF-83A7-406F-B239-11AC7C79A93E_2/WVQrTOqtfFAfzwBe42PmehT6WxSR9jxDtMY9t6VUZpcz/Image.tiff)
+![image](https://user-images.githubusercontent.com/92219795/230322800-a80fc98c-f121-4b84-b4b0-7951c57c2e1a.png)
+
 
 ## Webflux 성능 테스트 과정
 
@@ -260,7 +261,8 @@ java.lang.InterruptedException: sleep interrupted
 
 네트워크 입력량은 가장 많았을 때, 5분간 1.01 MB 데이터가 전송됐고, 출력은 1.78 MB가 전송되면서 현재 상황에서 MVC 보다 부하 발생이 더 빠르게 진행되는 것을 파악할 수 있었다.
 
-![image](https://res.craft.do/user/full/44dc1d9a-440e-c424-a7cb-377bab3b774b/doc/951EB0A6-5F2B-4139-AC0C-84AC25E9F556/B119C8CA-1698-429F-B0F5-BCF6A442CBB1_2/VvVbt51nKxoW4hzpo1GyF0xBVtxsEf6WHsZkNRzNxF0z/Image.tiff)
+![image](https://user-images.githubusercontent.com/92219795/230322733-21332212-7ba2-45ae-a005-bb004f8f1569.png)
+
 
 ## 정리
 

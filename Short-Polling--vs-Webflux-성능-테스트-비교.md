@@ -2,7 +2,7 @@
 
 - 코딩 채점 서비스를 제공하기 위해서는 어떤 방법을 사용하는 게 옳은지 고민하기 위해 글을 작성했다.
 - 목표 RPS를 6으로 정하고 로드 테스트를 진행했다.
-- 비교 방식은 Mvc + Short Polling vs Webflux 방식이다.
+- 비교 기술은 `MVC` + `Short Polling` vs `Webflux` 방식이다.
 
 ### 사용 툴
 

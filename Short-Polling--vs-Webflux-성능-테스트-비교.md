@@ -16,7 +16,7 @@
 - M1 Mac
 
 
-> [[저장소](https://github.com/this-is-spear/compare-mvc-and-webflux/tree/main/webflux-k6-test)](https://github.com/this-is-spear/compare-mvc-and-webflux/tree/main/webflux-k6-test) 에서 테스트 자료를 확인할 수 있습니다.
+> [저장소](https://github.com/this-is-spear/compare-mvc-and-webflux/tree/main/webflux-k6-test) 에서 테스트 자료를 확인할 수 있습니다.
 
 
 ## Mvc + Short Polling 성능 테스트 과정

@@ -20,9 +20,9 @@
 
 ## Mvc + Short Polling 성능 테스트 과정
 
+사용자의 요청을 받는 코드는 다음과 같다. 코드를 제출하는 요청과 코드가 실행됐는 지 확인하는 요청 두 개로 구성했다.
 
 ### Code
-
 
 ```java
 @PostMapping("/code")
@@ -36,8 +36,11 @@ public ResponseEntity<String> executeCode(@RequestBody String code) {
 public ResponseEntity<Boolean> getResult(@RequestParam String requestId) {
     return ResponseEntity.ok(codeExecution.findResult(requestId));
 }
+```
 
-// 다른 클래스에 위치하고 있습니다.
+`execute`는 `@Async`를 추가해 비동기적으로 테스크를 실행하고 있다.
+
+```java
 @Async
 @SneakyThrows
 public void execute(String requestId, String code) {
@@ -52,8 +55,7 @@ public boolean findResult(String requestId) {
 }
 ```
 
-
-로그에서 확인할 수 있듯이 원하는 대로 비동기 작업을 진행하고 있다.
+로그에서 확인할 수 있듯이 원하는 대로 비동기 작업을 진행하는 모습을 볼 수 있다.
 
 ```java
 [         task-9] ... : End execution request id is d21cc946-b0e2-4ff7-8d6f-53e716eab389
@@ -63,39 +65,54 @@ public boolean findResult(String requestId) {
 [         task-9] ... : Start execution request id is e58e605b-5da7-4574-a320-d888ea1fc767
 ```
 
+> `@Async`에 의해 비동기적으로 작업되는 태스크들의 로그는 task-* 로 찍히는 게 인상깊다. 만약 여러 개의 비동기 테스크로 구성된 코드가 있다면 각각의 비동기 관리 매니저마다 이름을 변경해줄 필요가 있어보인다.
 
 ### 로드 테스트 진행
 
+`Short Polling`으로 2초마다 재시도 하는 방식으로 테스트를 진행했다. 로드 테스트에서 확인할 수 있던 건 코드 실행 요청을 보낸 후, 세 번정도의 요청을 보내므로 평균 요청 시간이 6s + 14.47ms * 4 times 이다. 즉, 네 번의 요청을 보내야 응답을 받을 수 있다는 점이다.
 
-Short Polling으로 2초마다 리트라이를 진행하고 있다.  코드 실행 요청을 보낸 후, 세 번정도의 요청을 보내므로 평균 요청 시간이 6s + 14.47ms * 4 times 이다. 즉, 네 번의 요청을 보내야 응답을 받을 수 있다.
+<p align="center">
+  <img width="800" src="https://user-images.githubusercontent.com/92219795/228322527-14ef04bc-44e6-4f76-8dbe-dc2e21248388.png"/>
+</p>
 
-![image](https://user-images.githubusercontent.com/92219795/228322527-14ef04bc-44e6-4f76-8dbe-dc2e21248388.png)
 
 스레드는 29개를 사용하고 있으며 runnable보다 timed-waiting, waiting인 상태의 스레드들이 많다. 아마 Thread.sleep 메서드의 영향을 많이 받고 있기 때문이라 볼 수 있다.
 
-![image](https://user-images.githubusercontent.com/92219795/228322598-4d0fae52-29dd-4d70-b4cf-f82dc33b9bb1.png)
+<p align="center">
+  <img width="800" src="https://user-images.githubusercontent.com/92219795/228322598-4d0fae52-29dd-4d70-b4cf-f82dc33b9bb1.png"/>
+</p>
 
 mvc는 특이하게 Major GC도 동작하고 있는 모습을 볼 수 있는데, 내부적으로 요청을 저장했다가 삭제하는 방식으로 작업 흐름을 HashSet으로 구현해서 Full GC가 발생한 것 같다.
 
-![image](https://user-images.githubusercontent.com/92219795/228322624-84318456-ce21-4613-a01b-575e990c3f7b.png)
+<p align="center">
+  <img width="800" src="https://user-images.githubusercontent.com/92219795/228322624-84318456-ce21-4613-a01b-575e990c3f7b.png"/>
+</p>
 
 ### 스트레스 테스트 진행
 
+스트레스 테스트는 VUser 120까지 올려가며 테스트를 진행했다. 
 
-VUser 120까지 올려가며 테스트를 진행했다.
+> 120이란 수치는 프로덕션 환경에서 부하 정도를 측정하는 게 아닌 기술 간 비교를 위해 임시적으로 선택했다.
 
-![image](https://user-images.githubusercontent.com/92219795/228322674-8bb3266b-9dd3-47d8-a427-8ca21b69dd74.png)
+<p align="center">
+  <img width="800" src="https://user-images.githubusercontent.com/92219795/228322674-8bb3266b-9dd3-47d8-a427-8ca21b69dd74.png"/>
+</p>
 
 앞의 테스트와 마찬가지로 29개의 스레드를 활용해 진행하고 있는 모습을 볼 수 있다.
 
-![image](https://user-images.githubusercontent.com/92219795/228322718-bc49a572-cf2e-49d3-9566-a58c71428596.png)
+<p align="center">
+  <img width="800" src="https://user-images.githubusercontent.com/92219795/228322718-bc49a572-cf2e-49d3-9566-a58c71428596.png"/>
+</p>
+
 
 ### 스트레스 테스트에서 네트워크 IO 분석
 
 
 네트워크 입력 양을 확인했을 때, 제일 많았던 양은 5 분간 1.1 MB가 전송됐을 때이며, 네트워크 출력도 일정하게 오르는 것을 볼 수 있다.
 
-![image](https://user-images.githubusercontent.com/92219795/230322800-a80fc98c-f121-4b84-b4b0-7951c57c2e1a.png)
+<p align="center">
+  <img width="800" src="https://user-images.githubusercontent.com/92219795/230322800-a80fc98c-f121-4b84-b4b0-7951c57c2e1a.png"/>
+</p>
 
 
 ## Webflux 성능 테스트 과정
@@ -148,7 +165,10 @@ public Boolean execute(String requestId, String code) {
 
 VUser 최대 6까지 테스트를 진행한 모습을 보면 평균적으로 1.57 초의 응답 시간을 제공했다. 이슈는 23시 05분에 요청의 응답이 최대 30분 가량 지연됐다는 점이다.
 
-![image](https://user-images.githubusercontent.com/92219795/228321899-7772f1c0-da03-4be2-ae64-309953bfd2e7.png)
+<p align="center">
+  <img width="800" src="https://user-images.githubusercontent.com/92219795/228321899-7772f1c0-da03-4be2-ae64-309953bfd2e7.png"/>
+</p>
+
 
 대기 시간이 2초가 넘으면 종료되도록 설정했지만, 요청이 유실된 건 Blocking이 아니라 다른 문제로 보인다.
 
@@ -161,7 +181,9 @@ return Mono.fromCallable(() -> execute(id, code))
 
 몇 개의 요청이 돌아오지 않은건지 파악해보니 6개의 요청이 문제였고, k6의 결과를 봤을 때 6 건의 요청이 실패한 것을 확인할 수 있었다.
 
-![image](https://user-images.githubusercontent.com/92219795/228321983-61c33c9a-fdde-4bfe-9867-9ff4a40453e9.png)
+<p align="center">
+  <img width="800" src="https://user-images.githubusercontent.com/92219795/228321983-61c33c9a-fdde-4bfe-9867-9ff4a40453e9.png"/>
+</p>
 
 **k6에서 6 건의 실패 기록**
 
@@ -184,18 +206,27 @@ default ✓ [======================================] 0/6 VUs  30m0s
 
 이 상황에서의 JVM 상태 어떤지 파악해보면 알 수 있지 않을까 생각했다. 우선 스레드의 상태를 확인했을 때, 이 시점에 waiting 되는 스레드가 많았다.
 
-![image](https://user-images.githubusercontent.com/92219795/228322083-c1c45781-07d7-4129-a341-ce56cce9876b.png)
+<p align="center">
+  <img width="800" src="https://user-images.githubusercontent.com/92219795/228322083-c1c45781-07d7-4129-a341-ce56cce9876b.png"/>
+</p>
+
 
 waiting 상태여서 병목 현상의 문제가 될 수 있겠지만, 유실된 문제로 볼 수 없었다. 그래서 에러 로그를 살펴보는데 에러 로그를 찾을 수 없었다. 에러 로그가 작성되지 않은걸 보니 내가 고려한 문제 범위 밖에서 발생한 듯하다.
 
-![image](https://user-images.githubusercontent.com/92219795/228322117-9d96964e-79db-4c51-925c-6fe5445bcc03.png)
+<p align="center">
+  <img width="800" src="https://user-images.githubusercontent.com/92219795/228322117-9d96964e-79db-4c51-925c-6fe5445bcc03.png"/>
+</p>
 
 ### 스트레스 테스트
 
 
 스트레스 테스트는 VUser를 최대 120까지 증가시키며 테스트했다. 스트레스 테스트에서는 요청 유실이 발생하지 않았다.
 
-![image](https://user-images.githubusercontent.com/92219795/228322235-03c3669f-fac8-44ee-81cd-2e29f9d54d39.png)
+> 120이란 수치는 프로덕션 환경에서 부하 정도를 측정하는 게 아닌 기술 간 비교를 위해 임시적으로 선택했다.
+
+<p align="center">
+  <img width="800" src="https://user-images.githubusercontent.com/92219795/228322235-03c3669f-fac8-44ee-81cd-2e29f9d54d39.png"/>
+</p>
 
 일정 시간이 지나면 실패하도록 유도한 대로 동작해줬고, 요청 지연을 최대할 줄일 수 있었다.
 
@@ -247,20 +278,32 @@ java.lang.InterruptedException: sleep interrupted
 
 그럼 JVM 모니터링에서는 어떻게 나올까? 예상한 대로 열심히 5XX 응답을 반환하고 있었다.
 
-![image](https://user-images.githubusercontent.com/92219795/228322287-ed24367b-9419-46ed-8501-e52028ce8318.png)
+<p align="center">
+  <img width="800" src="https://user-images.githubusercontent.com/92219795/228322287-ed24367b-9419-46ed-8501-e52028ce8318.png"/>
+</p>
 
-![image](https://user-images.githubusercontent.com/92219795/228322326-a8069ae6-cab3-4e9a-b1da-512ae71df176.png)
+<p align="center">
+  <img width="800" src="https://user-images.githubusercontent.com/92219795/228322326-a8069ae6-cab3-4e9a-b1da-512ae71df176.png"/>
+</p>
 
 요청량이 많아지는 만큼 스레드의 양도 많아졌다. 그래도 2조의 타임아웃 시간을 제한한 덕분에 스레드를 잘 관리할 수 있었던 장점이 있었다.
 
-![image](https://user-images.githubusercontent.com/92219795/228322392-40d05d91-e6c3-41f6-93e4-ecdc949c2cff.png)
+<p align="center">
+  <img width="800" src="![image](https://user-images.githubusercontent.com/92219795/228322392-40d05d91-e6c3-41f6-93e4-ecdc949c2cff.png)"/>
+</p>
+
 
 ### 스트레스 테스트에서 네트워크 IO 분석
 
+네트워크 입력량은 가장 많았을 때, 5분간 1.01 MB 데이터가 전송됐고, MVC 보다 부하 발생이 더 빠르게 진행되는 것을 파악할 수 있었다.
 
-네트워크 입력량은 가장 많았을 때, 5분간 1.01 MB 데이터가 전송됐고, 출력은 1.78 MB가 전송되면서 현재 상황에서 MVC 보다 부하 발생이 더 빠르게 진행되는 것을 파악할 수 있었다.
+> 출력은 1.78 MB 된 이유를 예측해보면 Mvc에서 모든 응답 데이터에는 Body에 데이터가 없지만, Webflux에서는 일정 시간이 지나면 Error를 반환하도록 설정했기 때문에 Body에 데이터가 실릴 가능성이 있기 때문이다.
 
-![image](https://user-images.githubusercontent.com/92219795/230322733-21332212-7ba2-45ae-a005-bb004f8f1569.png)
+<p align="center">
+  <img width="800" src="https://user-images.githubusercontent.com/92219795/230322733-21332212-7ba2-45ae-a005-bb004f8f1569.png"/>
+</p>
+
+요청 수가 많은 Mvc 패턴에서 오히려 네트워크 IO 부하가 많으리라 예상했는데, 그렇지 않았다. 오히려 Webflux가 요청이 몰리는 현상이 심했다.
 
 
 ## 정리

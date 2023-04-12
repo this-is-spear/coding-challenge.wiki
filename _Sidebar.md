@@ -3,8 +3,8 @@
     회고록
   </summary>
   <ul>
-   <li><a href="https://github.com/this-is-spear/coding-challenge/wiki/%5B2023_04_08%5D-First-Iteration%EC%97%90%EC%84%9C-%EB%8F%84%EB%A9%94%EC%9D%B8-%EA%B4%80%EB%A6%AC">[2023-04-08] : First Iteration에서 도메인 관리</a></li>
    <li><a href="https://github.com/this-is-spear/coding-challenge/wiki/%5B2023_04_12%5D-%EA%B5%AC%ED%98%84-%ED%99%98%EA%B2%BD-%EC%84%A4%EC%A0%95-%ED%9A%8C%EA%B3%A0%EB%A1%9D">[2023-04-12] : 구현 환경 설정 회고록</a></li>
+   <li><a href="https://github.com/this-is-spear/coding-challenge/wiki/%5B2023_04_08%5D-First-Iteration%EC%97%90%EC%84%9C-%EB%8F%84%EB%A9%94%EC%9D%B8-%EA%B4%80%EB%A6%AC">[2023-04-08] : First Iteration에서 도메인 관리</a></li>
   </ul>
 </details>
 <details>
